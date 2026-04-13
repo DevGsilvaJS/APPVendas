@@ -1,11 +1,16 @@
 # APPVendas — API .NET 8 + Angular 17 (SPA em wwwroot)
-# Build na raiz do repositório: docker build -t appvendas .
-
+# Build na raiz do repositório (onde estão Dockerfile, vendas-app/, APPVendas.sln):
+#   docker build -t appvendas .
+#
+# Render: "Root Directory" vazio ou apontando para esta pasta (mesma do Dockerfile).
+# A pasta vendas-app/ precisa existir no Git (git add/commit/push de package.json, src/, angular.json, etc.).
+#
 # -------- 1) Front-end Angular (produção) --------
-# Copia o projeto inteiro (node_modules e dist entram no .dockerignore).
-# npm install em vez de npm ci: evita falha se package-lock.json não estiver no repositório remoto.
+# Copia package.json primeiro: se faltar no repositório remoto, o erro do COPY fica explícito.
+# node_modules e dist entram no .dockerignore; npm install gera dependências no build.
 FROM node:20-alpine AS angular
 WORKDIR /web
+COPY vendas-app/package.json ./
 COPY vendas-app/ ./
 RUN npm install && npm run build -- --configuration=production
 
