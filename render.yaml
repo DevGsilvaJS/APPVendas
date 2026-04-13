@@ -1,0 +1,18 @@
+# Blueprint opcional — ajuste o nome do serviço se já existir no Render.
+# Monorepo: se no Git o projeto estiver em APPVendas/, use rootDir: APPVendas e
+#   dockerfilePath: APPVendas/Dockerfile (caminhos relativos à raiz do repositório).
+# Repo com APPVendas na raiz: omita rootDir ou use "." e dockerfilePath: ./Dockerfile
+#
+# Build arg APP_ROOT: no Dashboard → Settings → Docker → Build Args → APP_ROOT=APPVendas
+# (só se o contexto for a raiz do repo e os arquivos estiverem em APPVendas/...).
+
+services:
+  - type: web
+    name: appvendas
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        sync: false

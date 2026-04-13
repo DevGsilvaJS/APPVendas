@@ -1,25 +1,30 @@
 # APPVendas — API .NET 8 + Angular 17 (SPA em wwwroot)
 #
-# docker build -t appvendas .   (raiz: Dockerfile, vendas-app/, APPVendas.sln)
-# Render: Root Directory = pasta deste Dockerfile; versionar vendas-app/ no Git.
+# APP_ROOT = pasta dentro do contexto onde estão vendas-app/, APPVendas.sln e os .csproj.
+#   • Repo Git com tudo na raiz (como neste projeto): APP_ROOT=.  (padrão)
+#   • Repo com subpasta: ex. myrepo/APPVendas/... → build:  docker build --build-arg APP_ROOT=APPVendas .
+#   • Render: Advanced → Docker Build Arg  APP_ROOT = APPVendas  (sem barra no fim)
+#     e Root Directory vazio (contexto = raiz do repositório).
+#
+# Se o erro for "package.json not found": (1) vendas-app precisa estar no Git; (2) ajuste APP_ROOT.
 #
 # -------- 1) Angular (produção) --------
-# COPY de package.json primeiro (erro claro se o front não estiver no repo).
-# .dockerignore: node_modules/dist; npm install no build.
 FROM node:20-alpine AS angular
+ARG APP_ROOT=.
 WORKDIR /web
-COPY vendas-app/package.json ./
-COPY vendas-app/ ./
+COPY ${APP_ROOT}/vendas-app/package.json ./
+COPY ${APP_ROOT}/vendas-app/ ./
 RUN npm install && npm run build -- --configuration=production
 
 # -------- 2) Publicar API e copiar SPA para wwwroot --------
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS publish
+ARG APP_ROOT=.
 WORKDIR /src
-COPY APPVendas.sln ./
-COPY APPVendas.API/ APPVendas.API/
-COPY APPVendas.Application/ APPVendas.Application/
-COPY APPVendas.Domain/ APPVendas.Domain/
-COPY APPVendas.Infrastructure/ APPVendas.Infrastructure/
+COPY ${APP_ROOT}/APPVendas.sln ./
+COPY ${APP_ROOT}/APPVendas.API/ APPVendas.API/
+COPY ${APP_ROOT}/APPVendas.Application/ APPVendas.Application/
+COPY ${APP_ROOT}/APPVendas.Domain/ APPVendas.Domain/
+COPY ${APP_ROOT}/APPVendas.Infrastructure/ APPVendas.Infrastructure/
 RUN dotnet restore APPVendas.API/APPVendas.API.csproj
 RUN dotnet publish APPVendas.API/APPVendas.API.csproj -c Release -o /app/publish --no-restore
 COPY --from=angular /web/dist/vendas-app/browser /app/publish/wwwroot
