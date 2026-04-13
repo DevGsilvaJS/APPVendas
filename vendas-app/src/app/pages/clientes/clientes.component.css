@@ -1,0 +1,36 @@
+.clientes-page .card {
+  border-radius: 0.85rem;
+}
+
+.v-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.85rem;
+}
+
+.v-card__header {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.v-card__hint {
+  font-size: 0.82rem;
+  color: rgba(15, 23, 42, 0.6);
+}
+
+.v-card__body {
+  padding: 0.75rem;
+}
+
+:host ::ng-deep .receita-grid-row--active > td {
+  background: rgba(212, 175, 55, 0.12) !important;
+  box-shadow: inset 3px 0 0 var(--app-gold, #d4af37);
+}
+
+@media (min-width: 768px) {
+  :host ::ng-deep .receita-modal-layout > .col-md-7 {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+  }
+}

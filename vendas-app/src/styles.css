@@ -1,0 +1,349 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "primeng/resources/themes/lara-light-blue/theme.css";
+@import "primeng/resources/primeng.min.css";
+@import "primeicons/primeicons.css";
+
+:root{
+  /* Paleta inspirada no logo (Royal) */
+  --app-navy: #041f52;      /* azul principal */
+  --app-navy-2: #06306f;    /* azul secundário (destaques) */
+  --app-gold: #d4b15a;      /* dourado do logo */
+  --app-gold-2: #f1de9b;    /* dourado claro (realces) */
+  --app-bg: #f6f8fc;
+  --app-text: #0f172a;
+  --app-border: rgba(15, 23, 42, 0.12);
+  --app-border-2: rgba(15, 23, 42, 0.08);
+  --app-shadow: 0 10px 25px rgba(2, 6, 23, 0.08);
+  --app-shadow-sm: 0 6px 16px rgba(2, 6, 23, 0.08);
+  --app-radius: 14px;
+  --app-radius-sm: 10px;
+  --app-btn-radius: 0.65rem;
+  /* Altura única para botões e campos (inputs alinhados ao botão) */
+  --app-control-height: 2rem;
+
+  /* Bootstrap (cores do sistema) */
+  --bs-primary: var(--app-navy-2);
+  --bs-primary-rgb: 6, 48, 111; /* #06306f */
+  --bs-link-color: var(--app-navy-2);
+  --bs-link-hover-color: var(--app-navy);
+  --bs-border-color: rgba(15, 23, 42, 0.12);
+  --bs-focus-ring-color: rgba(212, 177, 90, 0.35); /* dourado */
+  --bs-border-radius: var(--app-btn-radius);
+  --bs-border-radius-sm: 0.5rem;
+  --bs-border-radius-lg: 0.85rem;
+}
+
+/* PrimeNG (Lara) — ajusta tom principal para azul marinho */
+:root {
+  --primary-color: var(--app-navy-2);
+  --primary-color-text: #ffffff;
+  --highlight-bg: rgba(212, 177, 90, 0.18); /* dourado leve */
+  --highlight-text-color: var(--app-navy-2);
+}
+
+/* Pequeno “toque” dourado em focus/seleção */
+:root {
+  --focus-ring: 0 0 0 0.2rem rgba(212, 177, 90, 0.28);
+}
+
+html, body {
+  height: 100%;
+}
+
+body{
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1;
+  font-size: 0.8rem;
+}
+
+/* Bootstrap buttons (consistentes com o logo) */
+.btn-primary {
+  --bs-btn-bg: var(--app-navy-2);
+  --bs-btn-border-color: var(--app-navy-2);
+  --bs-btn-hover-bg: #083c8f;
+  --bs-btn-hover-border-color: #083c8f;
+  --bs-btn-active-bg: var(--app-navy);
+  --bs-btn-active-border-color: var(--app-navy);
+  --bs-btn-focus-shadow-rgb: 212, 177, 90;
+  background-color: var(--app-navy-2) !important;
+  border-color: var(--app-navy-2) !important;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-navy-2);
+  --bs-btn-border-color: var(--app-navy-2);
+  --bs-btn-hover-bg: var(--app-navy-2);
+  --bs-btn-hover-border-color: var(--app-navy-2);
+  --bs-btn-active-bg: var(--app-navy);
+  --bs-btn-active-border-color: var(--app-navy);
+  --bs-btn-focus-shadow-rgb: 212, 177, 90;
+}
+
+.btn {
+  border-radius: var(--app-btn-radius);
+  border-width: 1px;
+}
+
+/* PrimeNG buttons (mesma paleta do Bootstrap) */
+.p-button {
+  background: var(--app-navy-2) !important;
+  border-color: var(--app-navy-2) !important;
+  font-size: var(--app-font-size);
+  min-height: var(--app-control-height);
+  height: var(--app-control-height);
+  padding: 0 0.65rem;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  line-height: 1.2;
+  border-radius: var(--app-btn-radius) !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  box-sizing: border-box;
+  /* Borda visível no preenchido (menos “bloco” único) */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.p-button.p-button-sm {
+  min-height: calc(var(--app-control-height) - 0.25rem);
+  height: calc(var(--app-control-height) - 0.25rem);
+  padding: 0 0.5rem;
+  font-size: var(--app-font-size-sm);
+  gap: 0.25rem;
+}
+.p-button .p-button-icon {
+  color: #fff;
+}
+.p-button:enabled:hover {
+  background: #083c8f !important;
+  border-color: #083c8f !important;
+}
+.p-button:enabled:active {
+  background: var(--app-navy) !important;
+  border-color: var(--app-navy) !important;
+}
+.p-button:focus-visible {
+  box-shadow: var(--focus-ring) !important;
+}
+
+.p-button.p-button-outlined {
+  background: transparent !important;
+  color: var(--app-gold) !important;
+  border-color: var(--app-gold) !important;
+  box-shadow: none;
+}
+.p-button.p-button-outlined:enabled:hover {
+  background: rgba(212, 177, 90, 0.12) !important;
+  border-color: var(--app-gold-2) !important;
+  color: var(--app-gold-2) !important;
+}
+
+/* Ícones (PrimeIcons) na cor do logotipo (dourado) */
+.p-button.p-button-outlined .p-button-icon {
+  color: var(--app-gold) !important;
+}
+
+.p-button.p-button-outlined:enabled:hover .p-button-icon {
+  color: var(--app-gold-2) !important;
+}
+
+/* PrimeNG inputs focus com dourado */
+.p-inputtext:enabled:focus,
+.p-inputtext:enabled:focus-visible,
+.p-dropdown.p-focus,
+.p-calendar.p-focus,
+.p-inputnumber.p-focus,
+.p-autocomplete.p-focus {
+  box-shadow: var(--focus-ring) !important;
+  border-color: rgba(212, 177, 90, 0.65) !important;
+}
+
+/* Pequenos ajustes globais para “cara” mais moderna */
+.card,
+.p-card,
+.p-panel,
+.p-dialog:not(.p-confirm-dialog) .p-dialog-content {
+  border-radius: var(--app-radius-sm);
+}
+
+.p-dialog:not(.p-confirm-dialog) .p-dialog-header {
+  border-top-left-radius: var(--app-radius);
+  border-top-right-radius: var(--app-radius);
+}
+
+.p-dialog:not(.p-confirm-dialog) .p-dialog-content {
+  border-bottom-left-radius: var(--app-radius);
+  border-bottom-right-radius: var(--app-radius);
+}
+
+.p-dialog:not(.p-confirm-dialog) {
+  box-shadow: var(--app-shadow) !important;
+}
+
+/*
+ * p-confirmDialog: painel único. As regras genéricas acima quebravam o layout
+ * (raios em header/content/footer separados → “faixa” no meio).
+ */
+.p-dialog.p-confirm-dialog {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--app-border) !important;
+  box-shadow: 0 20px 48px rgba(2, 6, 23, 0.16) !important;
+  max-width: min(440px, calc(100vw - 1.5rem)) !important;
+  width: 100% !important;
+  background: #fff !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-header {
+  border-radius: 0 !important;
+  padding: 1rem 1.1rem !important;
+  border-bottom: 1px solid var(--app-border-2) !important;
+  background: #fff !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-content {
+  border-radius: 0 !important;
+  padding: 1.15rem 1.15rem 1.1rem !important;
+  background: #fff !important;
+  align-items: flex-start !important;
+}
+
+.p-dialog.p-confirm-dialog .p-confirm-dialog-icon {
+  font-size: 1.5rem !important;
+  color: var(--app-navy-2) !important;
+  margin-top: 0.1rem !important;
+}
+
+.p-dialog.p-confirm-dialog .p-confirm-dialog-message {
+  margin-left: 0.85rem !important;
+  line-height: 1.5 !important;
+  font-size: 0.9rem !important;
+  color: var(--app-text) !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer {
+  border-radius: 0 !important;
+  padding: 0.85rem 1rem 1rem !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--app-border-2) !important;
+  background: #f8fafc !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  gap: 0.5rem !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer .p-button {
+  margin: 0 !important;
+  min-width: 7rem;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer .p-confirm-dialog-reject {
+  background: #fff !important;
+  border: 1px solid rgba(15, 23, 42, 0.22) !important;
+  color: var(--app-navy) !important;
+  box-shadow: none !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer .p-confirm-dialog-reject:enabled:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(15, 23, 42, 0.35) !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer .p-confirm-dialog-accept.p-button-danger {
+  background: #b91c1c !important;
+  border-color: #991b1b !important;
+}
+
+.p-dialog.p-confirm-dialog .p-dialog-footer .p-confirm-dialog-accept.p-button-danger:enabled:hover {
+  background: #991b1b !important;
+  border-color: #7f1d1d !important;
+}
+
+.app-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-link:hover {
+  text-decoration: none;
+}
+
+/* Tipografia mais compacta (~30% menor que o padrão anterior nos tamanhos base) */
+:root{
+  --app-font-size: 0.8rem;
+  --app-font-size-sm: 0.75rem;
+}
+
+.form-label {
+  font-size: var(--app-font-size-sm);
+  margin-bottom: 0.25rem;
+}
+
+/* Bootstrap */
+.form-control,
+.form-select,
+.input-group-text {
+  font-size: var(--app-font-size);
+}
+
+.form-control:not(textarea),
+.form-select {
+  min-height: var(--app-control-height);
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  box-sizing: border-box;
+}
+
+/*
+ * pInputText aplica .p-inputtext no próprio <input>. Com class="v-control" na mesma tag,
+ * não existe ancestral .v-control .p-inputtext — precisa deste seletor (Listagem, ITENS, etc.)
+ */
+input.v-control.p-inputtext,
+textarea.v-control.p-inputtext {
+  height: var(--app-control-height) !important;
+  min-height: var(--app-control-height) !important;
+  padding: 0.2rem 0.5rem !important;
+  font-size: var(--app-font-size);
+  border-radius: var(--app-btn-radius);
+  box-sizing: border-box;
+}
+
+.p-input-icon-left > input.v-control.p-inputtext {
+  padding: 0.2rem 0.5rem 0.2rem 2.25rem !important;
+}
+
+/* PrimeNG */
+.p-inputtext,
+.p-dropdown .p-dropdown-label,
+.p-inputnumber-input,
+.p-inputmask,
+.p-calendar .p-inputtext,
+.p-button {
+  font-size: var(--app-font-size);
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  font-size: 0.78rem;
+}
+
+/* Default: todos os inputs em MAIÚSCULO */
+input,
+textarea,
+select,
+.p-inputtext,
+.p-dropdown .p-dropdown-label,
+.p-inputnumber-input,
+.p-inputmask {
+  text-transform: uppercase;
+}
+
+/* Use esta classe para exceções pontuais */
+.no-uppercase {
+  text-transform: none !important;
+}
+

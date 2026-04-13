@@ -1,0 +1,132 @@
+<p-toast></p-toast>
+<p-confirmDialog [appendTo]="'body'" [baseZIndex]="11000" />
+
+<div class="lojas-page">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <p class="text-muted small mb-3">Cadastro da empresa usada nas impressões.</p>
+
+      <p-table
+        #dt
+        [value]="lojas"
+        [loading]="carregando"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['cnpj', 'fantasia', 'razaoSocial', 'celular', 'endereco']"
+        [filterDelay]="0"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+        [responsiveLayout]="'scroll'"
+        [tableStyle]="{ 'min-width': '900px' }"
+      >
+        <p-menu #rowMenu [popup]="true" [model]="opcoesMenu" appendTo="body"></p-menu>
+
+        <ng-template pTemplate="caption">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="flex-grow-1 d-flex justify-content-center">
+              <div class="d-flex align-items-center gap-2 flex-wrap w-100" style="max-width: 760px;">
+                <span class="p-input-icon-left flex-grow-1" style="min-width: 240px;">
+                  <i class="pi pi-search"></i>
+                  <input
+                    pInputText
+                    type="text"
+                    class="w-100 v-control"
+                    placeholder="Pesquisar por CNPJ, nome, celular…"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                  />
+                </span>
+              </div>
+            </div>
+
+            <button
+              pButton
+              type="button"
+              class="p-button-outlined"
+              icon="pi pi-refresh"
+              label="Atualizar"
+              (click)="listar()"
+              [disabled]="carregando"
+            ></button>
+            <button pButton type="button" icon="pi pi-plus" label="Nova loja" (click)="nova()"></button>
+          </div>
+        </ng-template>
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 140px;">CNPJ</th>
+            <th>Fantasia</th>
+            <th>Razão social</th>
+            <th style="width: 170px;">Celular</th>
+            <th>Endereço</th>
+            <th style="width: 140px;">Ações</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-l>
+          <tr>
+            <td>{{ l.cnpj }}</td>
+            <td class="fw-semibold">{{ l.fantasia }}</td>
+            <td>{{ l.razaoSocial }}</td>
+            <td>{{ l.celular || '-' }}</td>
+            <td>{{ l.endereco || '-' }}</td>
+            <td>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-ellipsis-v"
+                class="p-button-sm p-button-outlined"
+                label="Opções"
+                (click)="abrirMenuOpcoes($event, l, rowMenu)"
+              ></button>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">Nenhuma loja cadastrada.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="modalAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(820px, 96vw)' }"
+  [contentStyle]="{ overflow: 'auto' }"
+  [header]="editandoId ? 'Editar loja' : 'Nova loja'"
+>
+  <form [formGroup]="form" class="row g-3">
+    <div class="col-12 col-md-4">
+      <label class="form-label">CNPJ</label>
+      <p-inputMask styleClass="w-100 v-control" mask="99.999.999/9999-99" formControlName="cnpj"></p-inputMask>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Fantasia</label>
+      <input pInputText class="w-100 v-control" formControlName="fantasia" />
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Celular</label>
+      <p-inputMask styleClass="w-100 v-control" mask="(99) 99999-9999" formControlName="celular"></p-inputMask>
+    </div>
+    <div class="col-12">
+      <label class="form-label">Razão social</label>
+      <input pInputText class="w-100 v-control" formControlName="razaoSocial" />
+    </div>
+    <div class="col-12">
+      <label class="form-label">Endereço</label>
+      <input pInputText class="w-100 v-control" formControlName="endereco" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" class="p-button-outlined" label="Cancelar" (click)="modalAberta = false"></button>
+    <button pButton type="button" icon="pi pi-check" label="Salvar" [disabled]="form.invalid" (click)="salvar()"></button>
+  </ng-template>
+</p-dialog>

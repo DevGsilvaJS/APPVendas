@@ -1,0 +1,217 @@
+<p-toast />
+
+<div class="card border-0 shadow-sm clientes-page">
+  <div class="card-body">
+    <div class="mb-3">
+      <div class="h5 mb-0">Clientes</div>
+      <div class="text-muted small">Pesquise por nome (use % para trazer todos).</div>
+    </div>
+
+    <p-table
+      [value]="clientes"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+      [responsiveLayout]="'scroll'"
+      [tableStyle]="{ 'min-width': '720px' }"
+    >
+      <ng-template pTemplate="caption">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="flex-grow-1 d-flex justify-content-center">
+            <div class="d-flex align-items-center gap-2 flex-wrap w-100" style="max-width: 760px;">
+              <span class="p-input-icon-left flex-grow-1" style="min-width: 240px;">
+                <i class="pi pi-search"></i>
+                <input
+                  pInputText
+                  type="text"
+                  class="w-100 v-control"
+                  [(ngModel)]="query"
+                  placeholder="Digite para pesquisar..."
+                  (keydown.enter)="pesquisar(); $event.preventDefault()"
+                />
+              </span>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-search"
+                label="Pesquisar"
+                class="p-button-outlined"
+                (click)="pesquisar()"
+                [disabled]="carregando"
+              ></button>
+            </div>
+          </div>
+          <button pButton type="button" label="Adicionar cliente" icon="pi pi-user-plus" (click)="abrirCadastro()"></button>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 110px;">ID</th>
+          <th>Nome completo</th>
+          <th style="width: 160px;">Celular</th>
+          <th style="width: 130px;">Aniversário</th>
+          <th style="width: 180px;">Ações</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-cli>
+        <tr>
+          <td>{{ cli.id }}</td>
+          <td>{{ cli.nome }}</td>
+          <td>{{ cli.celular || '—' }}</td>
+          <td>{{ formatDateBR(cli.dataNascimento) }}</td>
+          <td>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              class="p-button-sm p-button-outlined"
+              label="Ver receitas"
+              (click)="abrirReceitas(cli)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="text-center text-muted py-3">Nenhum cliente encontrado.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="modalCadastroAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(640px, 96vw)' }"
+  header="Adicionar cliente"
+>
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label">Nome completo</label>
+      <input pInputText class="w-100 v-control" [(ngModel)]="novoNome" placeholder="Nome completo" />
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label">Celular</label>
+      <p-inputMask
+        class="w-100"
+        styleClass="w-100 v-control"
+        mask="(99) 99999-9999"
+        [autoClear]="false"
+        [(ngModel)]="novoCelular"
+        placeholder="(99) 99999-9999"
+      ></p-inputMask>
+    </div>
+    <div class="col-12 col-md-6">
+      <label class="form-label">Data de aniversário</label>
+      <input class="form-control v-control" type="date" [(ngModel)]="novoDataNascimento" />
+    </div>
+
+    <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+      <button pButton type="button" class="p-button-outlined" label="Cancelar" (click)="modalCadastroAberta = false"></button>
+      <button
+        pButton
+        type="button"
+        [icon]="salvando ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        label="Salvar"
+        [disabled]="salvando"
+        (click)="salvar()"
+      ></button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="modalReceitasAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(1500px, 98vw)' }"
+  [contentStyle]="{ 'max-height': '82vh', overflow: 'auto' }"
+  header="Receitas do cliente"
+  (onHide)="onFecharModalReceitas()"
+>
+  <div class="text-muted small mb-3">
+    Cliente: <span class="fw-semibold">{{ clienteReceitasNome || '-' }}</span>
+  </div>
+
+  <div class="row g-3 align-items-start receita-modal-layout">
+    <div class="col-12 col-md-5 col-xl-4">
+      <div class="v-card">
+        <div class="v-card__header">
+          <div>
+            <div class="fw-semibold">RECEITAS DO CLIENTE</div>
+            <div class="v-card__hint mt-1">Toque em uma linha para ver os dados ao lado (N receitas por cliente).</div>
+          </div>
+        </div>
+        <div class="v-card__body">
+          <p-table
+            [value]="receitas"
+            [loading]="carregandoReceitas"
+            [paginator]="true"
+            [rows]="8"
+            [rowsPerPageOptions]="[8, 15, 25]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+            [responsiveLayout]="'scroll'"
+            styleClass="p-datatable-sm"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width: 90px;">ID</th>
+                <th>Data</th>
+                <th style="width: 100px;">O.S</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-r>
+              <tr
+                [class.receita-grid-row--active]="isReceitaRowActive(r)"
+                (click)="selecionarReceita(r)"
+                style="cursor: pointer;"
+              >
+                <td>{{ r.id }}</td>
+                <td>{{ formatDateBR(r.data) }}</td>
+                <td>{{ r.os ?? '—' }}</td>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="3" class="text-center text-muted py-3">Nenhuma receita para este cliente.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-7 col-xl-8">
+      <div *ngIf="carregandoReceitaLinha" class="text-muted py-4 text-center">Carregando receita…</div>
+
+      <div *ngIf="!carregandoReceitaLinha && !receitaVisualizacao && receitas.length > 0" class="text-muted small">
+        Selecione uma receita na lista à esquerda.
+      </div>
+
+      <div *ngIf="!carregandoReceitaLinha && receitas.length === 0" class="text-muted small">
+        Não há receitas vinculadas a este cliente.
+      </div>
+
+      <app-receita
+        *ngIf="!carregandoReceitaLinha && receitaVisualizacao"
+        [viewOnly]="true"
+        [initial]="receitaVisualizacao"
+        [clienteNome]="clienteReceitasNome"
+        [osNumero]="receitaDetalheOs"
+        (cancel)="receitaVisualizacao = null; receitaSelecionadaId = null"
+      />
+    </div>
+  </div>
+</p-dialog>

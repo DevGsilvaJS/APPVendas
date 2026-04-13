@@ -1,0 +1,107 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.app-sidebar {
+  width: 260px;
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(212, 177, 90, 0.10), transparent 55%),
+    linear-gradient(180deg, var(--app-navy) 0%, #03173d 100%);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  box-shadow: var(--app-shadow-sm, 0 6px 16px rgba(2, 6, 23, 0.08));
+}
+
+.app-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.app-brand-text {
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.app-brand-text__royal {
+  background: linear-gradient(90deg, var(--app-gold-2), var(--app-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  margin: 0.15rem 0;
+  border-radius: 0.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+}
+
+.app-nav-icon {
+  width: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.78);
+  flex: 0 0 auto;
+}
+
+.app-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.app-nav-item:hover .app-nav-icon {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.app-nav-item.active {
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+  position: relative;
+}
+
+.app-nav-item.active .app-nav-icon {
+  color: #fff;
+}
+
+.app-nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--app-gold, #d4b15a), var(--app-gold-2, #f1de9b));
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1030;
+    transform: translateX(-100%);
+  }
+}
+

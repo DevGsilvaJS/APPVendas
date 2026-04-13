@@ -1,0 +1,791 @@
+<p-toast />
+<p-confirmDialog [appendTo]="'body'" [baseZIndex]="11000" />
+
+<div class="vendas-page">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <p-tabView [(activeIndex)]="activeTabIndex">
+        <p-tabPanel header="Listagem">
+          <p-table
+            #dt
+            [value]="vendas"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [globalFilterFields]="['pedNumero', 'cliente', 'data']"
+            [filterDelay]="0"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+            [responsiveLayout]="'scroll'"
+          >
+            <p-menu #rowMenu [popup]="true" [model]="opcoesMenu" appendTo="body"></p-menu>
+
+            <ng-template pTemplate="caption">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="flex-grow-1 d-flex justify-content-center">
+                  <div class="d-flex align-items-center gap-2 flex-wrap w-100" style="max-width: 760px;">
+                    <p-dropdown
+                      styleClass="v-control"
+                      [options]="vendaSearchFields"
+                      [(ngModel)]="vendaSearchField"
+                      [ngModelOptions]="{ standalone: true }"
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Filtrar por"
+                      (onChange)="onVendaSearchFieldChange()"
+                    />
+
+                    <span class="p-input-icon-left flex-grow-1" style="min-width: 240px;">
+                      <i class="pi pi-search"></i>
+                      <input
+                        pInputText
+                        type="text"
+                        class="w-100 v-control"
+                        [placeholder]="vendaSearchField === 'data' ? 'DD/MM/AAAA ou AAAA-MM-DD' : 'Digite para pesquisar...'"
+                        [(ngModel)]="vendaSearchQuery"
+                        [ngModelOptions]="{ standalone: true }"
+                        (input)="onVendaSearchQueryInput($any($event.target).value)"
+                        (keydown.enter)="pesquisarVendas(); $event.preventDefault()"
+                      />
+                    </span>
+
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-search"
+                      label="Pesquisar"
+                      class="p-button-outlined"
+                      (click)="pesquisarVendas()"
+                      [disabled]="carregandoVendas"
+                    ></button>
+                  </div>
+                </div>
+
+                <button pButton type="button" label="Nova venda" icon="pi pi-plus" (click)="abrirCadastro()"></button>
+              </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width: 90px;">#</th>
+                <th style="width: 140px;">O.S</th>
+                <th>Cliente</th>
+                <th style="width: 130px;">Data</th>
+                <th style="width: 140px;">Status</th>
+                <th style="width: 140px;">Entrega</th>
+                <th style="width: 140px;">Data entrega</th>
+                <th style="width: 150px;" class="text-end">Valor</th>
+                <th style="width: 150px;" class="text-end">Desconto</th>
+                <th style="width: 150px;" class="text-end">Saldo</th>
+                <th style="width: 160px;">Ações</th>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-venda>
+              <tr [ngClass]="{ 'venda-cancelada': venda.statusVenda === 'CANCELADA' }">
+                <td>{{ venda.id }}</td>
+                <td>{{ venda.pedNumero }}</td>
+                <td>{{ venda.cliente }}</td>
+                <td>{{ formatDateBR(venda.data) }}</td>
+                <td>
+                  <span class="badge"
+                    [class.bg-secondary]="!venda.statusVenda || venda.statusVenda === 'PENDENTE'"
+                    [class.bg-warning]="venda.statusVenda === 'PARCIAL'"
+                    [class.bg-success]="venda.statusVenda === 'RECEBIDA'"
+                    [class.bg-danger]="venda.statusVenda === 'CANCELADA'">
+                    {{ venda.statusVenda || 'PENDENTE' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge"
+                    [class.bg-success]="venda.entregaStatus === 'ENTREGUE'"
+                    [class.bg-warning]="venda.entregaStatus === 'PARCIAL'"
+                    [class.bg-secondary]="!venda.entregaStatus || venda.entregaStatus === 'PENDENTE'">
+                    {{ venda.entregaStatus || 'PENDENTE' }}
+                  </span>
+                </td>
+                <td>{{ formatDateBR(venda.entregueEm) }}</td>
+                <td class="text-end">{{ formatBRL(venda.valor) }}</td>
+                <td class="text-end">{{ formatBRL(venda.desconto) }}</td>
+                <td class="text-end">{{ formatBRL(venda.saldo) }}</td>
+                <td>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-ellipsis-v"
+                    class="p-button-sm p-button-outlined"
+                    label="Opções"
+                    (click)="abrirMenuOpcoes($event, venda, rowMenu)"
+                  ></button>
+                </td>
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                          <td colspan="11" class="text-center text-muted py-4">
+                  Nenhuma venda encontrada.
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+
+        <p-tabPanel header="Cadastro">
+          <form [formGroup]="form" class="row g-3" (ngSubmit)="salvar()">
+            <div class="col-12">
+              <div class="v-card">
+                <div class="v-card__header">
+                  <div class="fw-semibold">ITENS</div>
+                </div>
+                <div class="v-card__body">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-6">
+                      <label class="form-label">Produto</label>
+                      <input
+                        pInputText
+                        class="w-100 v-control"
+                        [(ngModel)]="itemProduto"
+                        [ngModelOptions]="{ standalone: true }"
+                        placeholder="Digite o nome do produto"
+                      />
+                    </div>
+
+                    <div class="col-12 col-md-4 col-lg-2">
+                      <label class="form-label">Quantidade</label>
+                      <p-inputNumber
+                        [(ngModel)]="itemQuantidade"
+                        [ngModelOptions]="{ standalone: true }"
+                        [useGrouping]="false"
+                        [min]="1"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                      />
+                    </div>
+
+                    <div class="col-12 col-md-8 col-lg-2">
+                      <label class="form-label">Valor unitário</label>
+                      <p-inputNumber
+                        [(ngModel)]="itemValorUnitario"
+                        [ngModelOptions]="{ standalone: true }"
+                        mode="currency"
+                        currency="BRL"
+                        locale="pt-BR"
+                        [min]="0"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                      />
+                    </div>
+
+                    <div class="col-12 col-lg-2">
+                      <button
+                        pButton
+                        type="button"
+                        class="w-100"
+                        icon="pi pi-plus"
+                        label="Adicionar"
+                        (click)="adicionarItem()"
+                      ></button>
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <p-table [value]="itens" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm">
+                      <ng-template pTemplate="header">
+                        <tr>
+                          <th>Produto</th>
+                          <th style="width: 110px;" class="text-end">Qtd.</th>
+                          <th style="width: 160px;" class="text-end">Unitário</th>
+                          <th style="width: 160px;" class="text-end">Total</th>
+                          <th style="width: 90px;">Ações</th>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+                        <tr>
+                          <td>{{ item.produto }}</td>
+                          <td class="text-end">{{ item.quantidade }}</td>
+                          <td class="text-end">{{ formatBRL(item.valorUnitario) }}</td>
+                          <td class="text-end fw-semibold">{{ formatBRL(item.valorTotal) }}</td>
+                          <td>
+                            <button
+                              pButton
+                              type="button"
+                              icon="pi pi-trash"
+                              class="p-button-sm p-button-outlined p-button-danger"
+                              [disabled]="!podeRemoverItemDoPedido"
+                              (click)="removerItem(rowIndex)"
+                              [pTooltip]="
+                                podeRemoverItemDoPedido
+                                  ? 'Excluir item'
+                                  : 'Remova todos os pagamentos antes de excluir itens'
+                              "
+                              tooltipPosition="top"
+                            ></button>
+                          </td>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="emptymessage">
+                        <tr>
+                          <td colspan="5" class="text-center text-muted py-3">
+                            Nenhum item adicionado.
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                  </div>
+
+                  <div class="d-flex justify-content-end mt-2">
+                    <div class="text-muted me-2">Total itens:</div>
+                    <div class="fw-semibold">{{ formatBRL(totalItens) }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="v-card">
+                <div class="v-card__header">
+                  <div class="fw-semibold">DADOS DA VENDA</div>
+                </div>
+                <div class="v-card__body vendas-dados-venda__wrap">
+                  <div class="vendas-dados-venda__linha">
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label">O.S</label>
+                      <p-inputNumber
+                        formControlName="pedNumero"
+                        [useGrouping]="false"
+                        [min]="1"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-readonly-num v-control"
+                      />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label">Data</label>
+                      <input class="form-control v-control" type="date" formControlName="data" />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label">Previsão de entrega</label>
+                      <input class="form-control v-control" type="date" formControlName="previsaoEntrega" />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label fw-semibold">
+                        Total bruto <span class="v-currency v-currency--danger">R$</span>
+                      </label>
+                      <p-inputNumber
+                        formControlName="valor"
+                        mode="currency"
+                        currency="BRL"
+                        locale="pt-BR"
+                        [min]="0"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                        [readonly]="true"
+                      />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label">Desconto R$</label>
+                      <p-inputNumber
+                        formControlName="desconto"
+                        mode="currency"
+                        currency="BRL"
+                        locale="pt-BR"
+                        [min]="0"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                      />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label">Desconto %</label>
+                      <p-inputNumber
+                        formControlName="descontoPercent"
+                        [min]="0"
+                        [max]="100"
+                        [minFractionDigits]="0"
+                        [maxFractionDigits]="2"
+                        suffix="%"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                      />
+                    </div>
+
+                    <div class="vendas-dados-venda__campo">
+                      <label class="form-label fw-semibold">
+                        Total líquido <span class="v-currency v-currency--success">R$</span>
+                      </label>
+                      <p-inputNumber
+                        [ngModel]="totalLiquido"
+                        [ngModelOptions]="{ standalone: true }"
+                        mode="currency"
+                        currency="BRL"
+                        locale="pt-BR"
+                        [min]="0"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control v-readonly"
+                        [readonly]="true"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="v-card">
+                <div class="v-card__header d-flex align-items-start justify-content-between gap-3 flex-wrap">
+                  <div>
+                    <div class="fw-semibold">CLIENTE</div>
+                    <div class="text-muted small">
+                      Selecionado:
+                      <span class="fw-semibold">{{ nomeClienteCadastro || '-' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2 flex-wrap justify-content-end">
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-search"
+                      label="Pesquisar"
+                      (click)="abrirModalPesquisaCliente()"
+                    ></button>
+
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-user-plus"
+                      class="p-button-outlined"
+                      label="Adicionar Cliente"
+                      (click)="abrirCadastroCliente()"
+                    ></button>
+
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-eye"
+                      class="p-button-outlined"
+                      label="Adicionar Receita"
+                      [disabled]="!podeAdicionarReceita"
+                      (click)="abrirCadastroReceita()"
+                    ></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="v-card">
+                <div class="v-card__header d-flex align-items-start justify-content-between gap-3 flex-wrap">
+                  <div>
+                    <div class="fw-semibold">FORMA DE PAGAMENTO</div>
+                  </div>
+
+                  <div class="text-end">
+                    <div class="text-muted small">Saldo</div>
+                    <div class="fw-semibold">{{ formatBRL(saldoPagar) }}</div>
+                  </div>
+                </div>
+                <div class="v-card__body">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-3">
+                      <label class="form-label">Meio de Pagamento</label>
+                      <p-dropdown
+                        styleClass="w-100 v-control"
+                        [options]="meiosPagamento"
+                        [(ngModel)]="pagamentoMeioId"
+                        [ngModelOptions]="{ standalone: true }"
+                        optionLabel="descricao"
+                        optionValue="id"
+                        placeholder="Selecione"
+                        (onChange)="onMeioPagamentoChange()"
+                        [disabled]="!podeAdicionarPagamento || salvandoAlteracaoRapida"
+                      />
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                      <label class="form-label">Forma de Pagamento</label>
+                      <p-dropdown
+                        styleClass="w-100 v-control"
+                        [options]="formasDisponiveis"
+                        [(ngModel)]="pagamentoFormaId"
+                        [ngModelOptions]="{ standalone: true }"
+                        optionLabel="label"
+                        optionValue="id"
+                        placeholder="Selecione"
+                        [disabled]="!podeAdicionarPagamento || !pagamentoMeioId || salvandoAlteracaoRapida"
+                      />
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                      <label class="form-label">Valor</label>
+                      <p-inputNumber
+                        [(ngModel)]="pagamentoValor"
+                        [ngModelOptions]="{ standalone: true }"
+                        mode="currency"
+                        currency="BRL"
+                        locale="pt-BR"
+                        [min]="0"
+                        [max]="saldoPagar"
+                        inputStyleClass="w-100"
+                        styleClass="w-100 v-control"
+                        [disabled]="!podeAdicionarPagamento || salvandoAlteracaoRapida"
+                      />
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                      <div class="v-label-spacer d-none d-lg-block"></div>
+                      <button
+                        pButton
+                        type="button"
+                        class="w-100"
+                        [icon]="salvandoAlteracaoRapida ? 'pi pi-spin pi-spinner' : 'pi pi-plus'"
+                        label="Adicionar"
+                        (click)="adicionarPagamento()"
+                        [disabled]="!podeAdicionarPagamento || salvandoAlteracaoRapida"
+                      ></button>
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <p-table [value]="pagamentos" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm">
+                      <ng-template pTemplate="header">
+                        <tr>
+                          <th>Meio de Pagamento</th>
+                          <th>Forma de Pagamento</th>
+                          <th style="width: 180px;">Data</th>
+                          <th style="width: 160px;" class="text-end">Valor</th>
+                          <th style="width: 90px;">Ações</th>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="body" let-pagamento let-rowIndex="rowIndex">
+                        <tr>
+                          <td>{{ pagamento.meioDescricao }}</td>
+                          <td>{{ pagamento.formaDescricao }}</td>
+                          <td>{{ formatDateTimeBR(pagamento.dataInsercao) }}</td>
+                          <td class="text-end fw-semibold">{{ formatBRL(pagamento.valor) }}</td>
+                          <td>
+                            <button
+                              pButton
+                              type="button"
+                              icon="pi pi-trash"
+                              class="p-button-sm p-button-outlined p-button-danger"
+                              [disabled]="salvandoAlteracaoRapida"
+                              [icon]="salvandoAlteracaoRapida ? 'pi pi-spin pi-spinner' : 'pi pi-trash'"
+                              (click)="removerPagamento(rowIndex)"
+                            ></button>
+                          </td>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="emptymessage">
+                        <tr>
+                          <td colspan="5" class="text-center text-muted py-3">
+                            Nenhum pagamento adicionado.
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                  </div>
+
+                  <div class="d-flex justify-content-end mt-2">
+                    <div class="text-muted me-2">Total pagamentos:</div>
+                    <div class="fw-semibold">{{ formatBRL(totalPagamentos) }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+              <button pButton type="button" class="p-button-outlined" label="Voltar" (click)="cancelarCadastro()"></button>
+              <button
+                pButton
+                type="submit"
+                [label]="editandoId ? 'Atualizar venda' : 'Salvar'"
+                icon="pi pi-check"
+                [disabled]="form.invalid"
+              ></button>
+            </div>
+          </form>
+
+          <p-dialog
+            [(visible)]="modalPesquisaClienteAberta"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false"
+            [style]="{ width: 'min(900px, 96vw)' }"
+            header="Pesquisar cliente"
+          >
+            <div class="row g-2 align-items-end mb-3">
+              <div class="col-12 col-lg-8">
+                <label class="form-label">Nome do cliente</label>
+                <input
+                  pInputText
+                  class="w-100 v-control"
+                  [(ngModel)]="clientePesquisaNome"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Digite o nome do cliente"
+                />
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="v-label-spacer d-none d-lg-block"></div>
+                <button pButton type="button" icon="pi pi-search" label="Pesquisar" class="w-100" (click)="pesquisarCliente()"></button>
+              </div>
+            </div>
+
+            <p-table [value]="clientesEncontrados" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 90px;">ID</th>
+                  <th>Nome completo</th>
+                  <th style="width: 160px;">Celular</th>
+                  <th style="width: 120px;">Aniversário</th>
+                  <th style="width: 130px;">Ação</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-cli>
+                <tr>
+                  <td>{{ cli.id }}</td>
+                  <td>{{ cli.nome }}</td>
+                  <td>{{ cli.celular || '—' }}</td>
+                  <td>{{ formatDateBR(cli.dataNascimento) }}</td>
+                  <td>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-check"
+                      label="Selecionar"
+                      class="p-button-sm"
+                      (click)="selecionarCliente(cli)"
+                    ></button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-3">
+                    Nenhum cliente encontrado.
+                    <div class="mt-2">
+                      <button
+                        pButton
+                        type="button"
+                        icon="pi pi-user-plus"
+                        label="Adicionar cliente"
+                        class="p-button-sm p-button-outlined"
+                        (click)="modalPesquisaClienteAberta = false; abrirCadastroCliente()"
+                      ></button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-dialog>
+
+          <p-dialog
+            [(visible)]="modalCadastroClienteAberta"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false"
+            [style]="{ width: 'min(640px, 96vw)' }"
+            header="Adicionar cliente"
+          >
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Nome completo</label>
+                <input
+                  pInputText
+                  class="w-100 v-control"
+                  [(ngModel)]="clienteNovoNome"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Nome completo"
+                />
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Celular</label>
+                <p-inputMask
+                  class="w-100"
+                  styleClass="w-100 v-control"
+                  mask="(99) 99999-9999"
+                  [autoClear]="false"
+                  [(ngModel)]="clienteNovoCelular"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="(99) 99999-9999"
+                ></p-inputMask>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Data de aniversário</label>
+                <input
+                  class="form-control v-control"
+                  type="date"
+                  [(ngModel)]="clienteNovoDataNascimento"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </div>
+              <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                <button
+                  pButton
+                  type="button"
+                  class="p-button-outlined"
+                  label="Cancelar"
+                  (click)="modalCadastroClienteAberta = false"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  [icon]="salvandoClienteNovo ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+                  label="Salvar"
+                  [disabled]="salvandoClienteNovo"
+                  (click)="salvarClienteNovo()"
+                ></button>
+              </div>
+            </div>
+          </p-dialog>
+
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="modalCadastroReceitaAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(1500px, 98vw)' }"
+  [contentStyle]="{ 'max-height': '82vh', overflow: 'auto' }"
+  header="Receita"
+>
+  <div class="row g-3 align-items-start receita-modal-layout">
+    <div class="col-12 col-md-5 col-xl-4">
+      <div class="v-card">
+        <div class="v-card__header d-flex align-items-center justify-content-between">
+          <div>
+            <div class="fw-semibold">RECEITAS DA VENDA</div>
+            <div class="v-card__hint mt-1" *ngIf="editandoId == null">
+              Na venda nova, a receita aparece aqui como pendente até você salvar a venda.
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-plus"
+              class="p-button-sm p-button-outlined"
+              label="Nova"
+              (click)="novaReceitaVenda()"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="p-button-sm p-button-outlined p-button-danger"
+              label="Remover"
+              [disabled]="receitaSelecionadaId == null || salvandoReceita"
+              (click)="removerReceitaSelecionada()"
+            ></button>
+          </div>
+        </div>
+        <div class="v-card__body">
+          <p-table
+            [value]="receitasGridRows"
+            [loading]="carregandoReceitas"
+            [responsiveLayout]="'scroll'"
+            styleClass="p-datatable-sm"
+            selectionMode="single"
+            [rowHover]="true"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width: 90px;">ID</th>
+                <th>Data / situação</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-r>
+              <tr
+                [class.receita-grid-row--active]="isReceitaGridRowActive(r)"
+                (click)="selecionarReceitaVenda(r)"
+                style="cursor: pointer;"
+              >
+                <td>{{ receitaGridIdLabel(r) }}</td>
+                <td>{{ receitaGridDataLabel(r) }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="2" class="text-center text-muted py-3">Nenhuma receita nesta venda ainda.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sempre col responsiva ao lado do grid; evita col-12 sozinho quebrando linha e “escondendo” a lista -->
+    <div class="col-12 col-md-7 col-xl-8">
+      <div class="text-muted small mb-2" *ngIf="editandoId == null">
+        Esta venda ainda não foi gravada. A receita será enviada e gravada junto ao salvar a venda.
+      </div>
+      <app-receita
+        [clienteNome]="nomeClienteCadastro || null"
+        [osNumero]="$any(form.getRawValue().pedNumero) ?? null"
+        [initial]="receita ?? null"
+        (cancel)="cancelarReceita()"
+        (save)="salvarReceita($event)"
+      />
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="modalEntregaAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(900px, 96vw)' }"
+  header="Entrega da O.S"
+>
+  <div class="text-muted small mb-2">
+    Marque os itens entregues.
+  </div>
+
+  <p-table [value]="entregaItens" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 110px;">Entregue</th>
+        <th>Produto</th>
+        <th style="width: 110px;" class="text-end">Qtd.</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td>
+          <p-checkbox [(ngModel)]="item.entregue" [binary]="true"></p-checkbox>
+        </td>
+        <td>{{ item.descricao }}</td>
+        <td class="text-end">{{ item.quantidade }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="3" class="text-center text-muted py-3">
+          Nenhum item encontrado.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <div class="d-flex justify-content-end gap-2 pt-3">
+    <button pButton type="button" class="p-button-outlined" label="Cancelar" (click)="modalEntregaAberta = false"></button>
+    <button
+      pButton
+      type="button"
+      [icon]="salvandoEntrega ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+      label="Salvar"
+      [disabled]="salvandoEntrega || !entregaVendaId"
+      (click)="salvarEntrega()"
+    ></button>
+  </div>
+</p-dialog>

@@ -1,0 +1,112 @@
+<p-toast />
+
+<div class="row g-3">
+  <div class="col-12">
+    <div class="bg-white border rounded-3 p-4">
+      <fieldset class="border rounded-3 p-3 m-0">
+        <legend class="float-none w-auto px-2 small text-uppercase text-muted">Período</legend>
+
+        <form [formGroup]="filtro" (ngSubmit)="pesquisar()" class="row g-3 align-items-end">
+          <div class="col-12 col-md-3">
+            <label class="form-label mb-1">Data inicial</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="dataInicio"
+              (keydown.enter)="pesquisar(); $event.preventDefault()"
+            />
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label mb-1">Data final</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="dataFim"
+              (keydown.enter)="pesquisar(); $event.preventDefault()"
+            />
+          </div>
+          <div class="col-12 col-md-3">
+            <button type="submit" class="btn btn-primary w-100" [disabled]="filtro.invalid || carregando">
+              {{ carregando ? 'Carregando…' : 'Pesquisar' }}
+            </button>
+          </div>
+          <div class="col-12 col-md-3 text-muted small" *ngIf="!carregando">
+            <span class="d-block">Indicadores</span>
+            <span class="fw-semibold">{{ periodoExibicao }}</span>
+          </div>
+        </form>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="bg-white border rounded-3 p-4">
+      <fieldset class="border rounded-3 p-3 m-0">
+        <legend class="float-none w-auto px-2 small text-uppercase text-muted">Fechamento de caixa</legend>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Total dinheiro</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.totalDinheiro) }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Total cartão</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.totalCartao) }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Total PIX</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.totalPix) }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 border rounded-3 h-100" style="background: rgba(15, 46, 87, 0.06); border-color: rgba(15, 46, 87, 0.25) !important">
+              <div class="text-muted small">Total geral</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.totalGeral) }}</div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="bg-white border rounded-3 p-4">
+      <fieldset class="border rounded-3 p-3 m-0">
+        <legend class="float-none w-auto px-2 small text-uppercase text-muted">Vendas</legend>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Faturamento</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.faturamento) }}</div>
+              <div class="small text-muted mt-1">{{ totals.quantidadeVendas }} venda(s) no período</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Desconto</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.desconto) }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 bg-light border rounded-3 h-100">
+              <div class="text-muted small">Saldo a receber</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.saldoAReceber) }}</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3">
+            <div class="p-3 border rounded-3 h-100" style="background: rgba(15, 46, 87, 0.06); border-color: rgba(15, 46, 87, 0.25) !important">
+              <div class="text-muted small">Ticket médio</div>
+              <div class="h4 mb-0">{{ formatBRL(totals.ticketMedio) }}</div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</div>

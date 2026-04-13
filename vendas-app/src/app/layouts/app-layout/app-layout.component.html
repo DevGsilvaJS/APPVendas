@@ -1,0 +1,65 @@
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div class="app-brand px-3 py-3 text-center">
+      <div class="app-brand-text">
+        Ótica <span class="app-brand-text__royal">Royal</span>
+      </div>
+    </div>
+
+    <nav class="px-2 pb-3">
+      <a
+        class="app-nav-item"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <i class="pi pi-chart-bar app-nav-icon" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a class="app-nav-item" routerLink="/usuarios" routerLinkActive="active">
+        <i class="pi pi-user app-nav-icon" aria-hidden="true"></i>
+        <span>Usuários</span>
+      </a>
+
+      <div class="text-uppercase text-white-50 small mt-3 px-2">Menu</div>
+
+      <a class="app-nav-item" routerLink="/vendas" routerLinkActive="active">
+        <i class="pi pi-shopping-cart app-nav-icon" aria-hidden="true"></i>
+        <span>Vendas</span>
+      </a>
+      <a class="app-nav-item" routerLink="/clientes" routerLinkActive="active">
+        <i class="pi pi-users app-nav-icon" aria-hidden="true"></i>
+        <span>Clientes</span>
+      </a>
+      <a class="app-nav-item" routerLink="/lojas" routerLinkActive="active">
+        <i class="pi pi-building app-nav-icon" aria-hidden="true"></i>
+        <span>Loja</span>
+      </a>
+      <a class="app-nav-item" routerLink="/formas-pagamento" routerLinkActive="active">
+        <i class="pi pi-credit-card app-nav-icon" aria-hidden="true"></i>
+        <span>Formas de Pagamento</span>
+      </a>
+      <a class="app-nav-item" routerLink="/fechamento-caixa" routerLinkActive="active">
+        <i class="pi pi-wallet app-nav-icon" aria-hidden="true"></i>
+        <span>Fechamento de Caixa</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar border-bottom bg-white">
+      <div class="container-fluid py-3 d-flex align-items-center justify-content-end">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="text-muted small">{{ auth.usuarioLogado() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="sair()">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container-fluid py-4">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+

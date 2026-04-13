@@ -1,0 +1,149 @@
+<p-toast />
+
+<div class="formas-page">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <p class="text-muted small mb-3">Cadastre as formas que aparecerão na venda.</p>
+
+      <p-table
+        #dt
+        [value]="formas"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [globalFilterFields]="['meioDescricao', 'descricao']"
+        [filterDelay]="0"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords}"
+        [loading]="carregando"
+        [responsiveLayout]="'scroll'"
+        [tableStyle]="{ 'min-width': '720px' }"
+      >
+        <p-menu #rowMenu [popup]="true" [model]="opcoesMenu" appendTo="body"></p-menu>
+
+        <ng-template pTemplate="caption">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="flex-grow-1 d-flex justify-content-center">
+              <div class="d-flex align-items-center gap-2 flex-wrap w-100" style="max-width: 760px;">
+                <span class="p-input-icon-left flex-grow-1" style="min-width: 240px;">
+                  <i class="pi pi-search"></i>
+                  <input
+                    pInputText
+                    type="text"
+                    class="w-100 v-control"
+                    placeholder="Pesquisar por meio ou descrição…"
+                    (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                  />
+                </span>
+              </div>
+            </div>
+
+            <button pButton type="button" icon="pi pi-plus" label="Nova forma" (click)="abrirNovo()"></button>
+          </div>
+        </ng-template>
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Meio</th>
+            <th>Descrição</th>
+            <th style="width: 130px;" class="text-end">Parcela</th>
+            <th style="width: 140px;">Status</th>
+            <th style="width: 140px;">Ações</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-f>
+          <tr>
+            <td>{{ f.meioDescricao }}</td>
+            <td>{{ f.descricao }}</td>
+            <td class="text-end">{{ f.numeroParcela }}</td>
+            <td>
+              <span class="badge" [class.bg-success]="f.status === 1" [class.bg-secondary]="f.status !== 1">
+                {{ f.status === 1 ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+            <td>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-ellipsis-v"
+                class="p-button-sm p-button-outlined"
+                label="Opções"
+                (click)="abrirMenuOpcoes($event, f, rowMenu)"
+              ></button>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">Nenhuma forma cadastrada.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="modalAberta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(640px, 96vw)' }"
+  [header]="editandoId ? 'Editar forma de pagamento' : 'Nova forma de pagamento'"
+>
+  <form [formGroup]="form" class="row g-3" (ngSubmit)="salvar()">
+    <div class="col-12">
+      <label class="form-label">Meio de pagamento</label>
+      <p-dropdown
+        formControlName="meioPagamentoId"
+        [options]="meios"
+        optionLabel="descricao"
+        optionValue="id"
+        placeholder="Selecione"
+        styleClass="w-100 v-control"
+        [disabled]="!!editandoId"
+      />
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Descrição</label>
+      <input pInputText class="w-100 v-control" formControlName="descricao" placeholder="Ex.: Crédito" />
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">Número de parcela</label>
+      <p-inputNumber
+        formControlName="numeroParcela"
+        [useGrouping]="false"
+        [min]="1"
+        inputStyleClass="w-100"
+        styleClass="w-100 v-control"
+      />
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">Status</label>
+      <p-dropdown
+        formControlName="status"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Selecione"
+        styleClass="w-100 v-control"
+      />
+    </div>
+
+    <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+      <button pButton type="button" class="p-button-outlined" label="Cancelar" (click)="modalAberta = false"></button>
+      <button
+        pButton
+        type="submit"
+        [icon]="salvando ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        label="Salvar"
+        [disabled]="form.invalid || salvando"
+      ></button>
+    </div>
+  </form>
+</p-dialog>

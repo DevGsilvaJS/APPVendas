@@ -1,0 +1,43 @@
+<div class="login-bg">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="text-center mb-4">
+          <div class="login-brand mb-2" aria-label="Ótica Royal">
+            <div class="login-brand__top">ÓTICA</div>
+            <div class="login-brand__rule" aria-hidden="true"></div>
+            <div class="login-brand__main">ROYAL</div>
+          </div>
+          <div class="text-white-50">Acesse o sistema</div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h1 class="h5 mb-3">Login</h1>
+
+            <form [formGroup]="form" (ngSubmit)="logar()">
+              <div class="mb-3">
+                <label class="form-label">Usuário</label>
+                <input class="form-control" formControlName="usuario" placeholder="Digite seu usuário" />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <input class="form-control" type="password" formControlName="senha" placeholder="Digite sua senha" />
+              </div>
+
+              <div *ngIf="erro" class="alert alert-danger py-2 small mb-3" role="alert">
+                Usuário ou senha inválidos.
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid || carregando">
+                {{ carregando ? 'Entrando…' : 'Entrar' }}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

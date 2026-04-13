@@ -1,0 +1,130 @@
+.receita-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 992px) {
+  .receita-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.receita-block {
+  border: 1px solid var(--app-border, rgba(15, 23, 42, 0.12));
+  border-radius: 1rem;
+  overflow: visible;
+  background: #fff;
+  box-shadow: var(--app-shadow-sm, 0 6px 16px rgba(2, 6, 23, 0.08));
+}
+
+.receita-block__title {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.06), rgba(15, 23, 42, 0.03));
+  padding: 0.7rem 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.receita-eye {
+  background: rgba(15, 23, 42, 0.06);
+  font-weight: 700;
+}
+
+table.table th,
+table.table td {
+  vertical-align: middle;
+}
+
+table.table thead th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.03);
+  border-bottom-color: var(--app-border-2, rgba(15, 23, 42, 0.08));
+}
+
+table.table tbody tr:hover td {
+  background: rgba(15, 46, 87, 0.04);
+}
+
+.form-label {
+  display: block;
+  width: 100%;
+}
+
+:host {
+  --v-control-height: var(--app-control-height);
+  --v-control-radius: 0.75rem;
+  --v-control-padding-y: 0.2rem;
+  --v-control-padding-x: 0.5rem;
+}
+
+/* PrimeNG: padroniza altura dos campos */
+:host ::ng-deep .v-control .p-inputtext,
+:host ::ng-deep .v-control.p-inputtext,
+:host ::ng-deep .v-control.p-dropdown,
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-label,
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-trigger,
+:host ::ng-deep .v-control.p-inputnumber .p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputnumber-input {
+  height: var(--v-control-height) !important;
+  min-height: var(--v-control-height) !important;
+  border-radius: var(--v-control-radius) !important;
+}
+
+:host ::ng-deep .v-control .p-inputtext,
+:host ::ng-deep .v-control.p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputnumber-input {
+  padding: var(--v-control-padding-y) var(--v-control-padding-x) !important;
+  font-size: var(--app-font-size);
+}
+
+:host ::ng-deep .v-control .p-inputtext:focus,
+:host ::ng-deep .v-control.p-inputtext:focus,
+:host ::ng-deep .v-control.p-dropdown.p-focus,
+:host ::ng-deep .v-control.p-inputnumber.p-focus .p-inputtext {
+  box-shadow: 0 0 0 0.2rem rgba(15, 46, 87, 0.18) !important;
+  border-color: rgba(15, 46, 87, 0.6) !important;
+}
+
+:host ::ng-deep .v-control.p-dropdown {
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-label {
+  padding: var(--v-control-padding-y) var(--v-control-padding-x) !important;
+  line-height: calc(var(--v-control-height) - 2px);
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-trigger {
+  width: 1.75rem;
+}
+
+/* PrimeNG: painel de opções maior (dropdown/autocomplete) */
+:host ::ng-deep .p-dropdown-panel,
+:host ::ng-deep .p-autocomplete-panel {
+  max-height: 420px !important;
+  min-width: 320px !important;
+}
+
+:host ::ng-deep .p-dropdown-items-wrapper,
+:host ::ng-deep .p-autocomplete-items-wrapper {
+  max-height: 420px !important;
+}
+
+:host ::ng-deep .p-dropdown-item,
+:host ::ng-deep .p-autocomplete-item {
+  padding: 0.65rem 0.85rem !important;
+  font-size: 1rem;
+}
+
+:host ::ng-deep .p-dropdown-filter,
+:host ::ng-deep .p-autocomplete-input {
+  font-size: 1rem;
+}
+

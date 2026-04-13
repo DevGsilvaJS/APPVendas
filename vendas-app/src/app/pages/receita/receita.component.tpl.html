@@ -1,0 +1,301 @@
+<form [formGroup]="form">
+  <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap mb-3">
+    <div>
+      <div class="fw-semibold">Receita</div>
+      <div class="text-muted small" *ngIf="clienteNome || osNumero">
+        <span *ngIf="clienteNome">Cliente: {{ clienteNome }}</span>
+        <span *ngIf="clienteNome && osNumero"> · </span>
+        <span *ngIf="osNumero">O.S: {{ osNumero }}</span>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2" *ngIf="viewOnly">
+      <button pButton type="button" class="p-button-outlined" label="Fechar" (click)="onCancel()"></button>
+    </div>
+    <div class="d-flex gap-2" *ngIf="!viewOnly">
+      <button pButton type="button" class="p-button-outlined" label="Cancelar" (click)="onCancel()"></button>
+      <button pButton type="button" icon="pi pi-check" label="Salvar" (click)="onSave()"></button>
+    </div>
+  </div>
+
+  <div class="receita-grid">
+    <div class="receita-block">
+      <div class="receita-block__title">Longe</div>
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 90px;">Longe</th>
+            <th>Esférico</th>
+            <th>Cilíndrico</th>
+            <th style="width: 110px;">Eixo</th>
+            <th style="width: 120px;">DNP</th>
+            <th style="width: 140px;">Adição</th>
+            <th style="width: 120px;">DP</th>
+          </tr>
+        </thead>
+        <tbody formGroupName="longe">
+          <tr formGroupName="od">
+            <th class="receita-eye">O.D</th>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="esferico"
+              />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="cilindrico"
+              />
+            </td>
+            <td>
+              <p-dropdown styleClass="w-100 v-control" [options]="eixos" placeholder="—" [appendTo]="'body'" [scrollHeight]="'420px'" formControlName="eixo" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dnp" />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="—"
+                formControlName="adicao"
+              />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dp" />
+            </td>
+          </tr>
+
+          <tr formGroupName="oe">
+            <th class="receita-eye">O.E</th>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="esferico"
+              />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="cilindrico"
+              />
+            </td>
+            <td>
+              <p-dropdown styleClass="w-100 v-control" [options]="eixos" placeholder="—" [appendTo]="'body'" [scrollHeight]="'420px'" formControlName="eixo" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dnp" />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="—"
+                formControlName="adicao"
+              />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dp" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="receita-block">
+      <div class="receita-block__title">Perto</div>
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 90px;">Perto</th>
+            <th>Esférico</th>
+            <th>Cilíndrico</th>
+            <th style="width: 110px;">Eixo</th>
+            <th style="width: 120px;">DNP</th>
+            <th style="width: 140px;">Altura</th>
+            <th style="width: 120px;">DP</th>
+          </tr>
+        </thead>
+        <tbody formGroupName="perto">
+          <tr formGroupName="od">
+            <th class="receita-eye">O.D</th>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="esferico"
+              />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="cilindrico"
+              />
+            </td>
+            <td>
+              <p-dropdown styleClass="w-100 v-control" [options]="eixos" placeholder="—" [appendTo]="'body'" [scrollHeight]="'420px'" formControlName="eixo" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dnp" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="altura" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dp" />
+            </td>
+          </tr>
+
+          <tr formGroupName="oe">
+            <th class="receita-eye">O.E</th>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="esferico"
+              />
+            </td>
+            <td>
+              <p-autoComplete
+                styleClass="w-100 v-control"
+                [suggestions]="dioptriaSugestoes"
+                (completeMethod)="filtrarDioptrias($event)"
+                [appendTo]="'body'"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="0"
+                [scrollHeight]="'420px'"
+                placeholder="0,00"
+                formControlName="cilindrico"
+              />
+            </td>
+            <td>
+              <p-dropdown styleClass="w-100 v-control" [options]="eixos" placeholder="—" [appendTo]="'body'" [scrollHeight]="'420px'" formControlName="eixo" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dnp" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="altura" />
+            </td>
+            <td>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="dp" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p-accordion [multiple]="true" class="mt-3">
+    <p-accordionTab header="Medidas da Armação e Dados das Lentes">
+      <div class="row g-3">
+        <div class="col-12" formGroupName="armacao">
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label">Modelo</label>
+              <input pInputText class="w-100 v-control" formControlName="modelo" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Cor</label>
+              <input pInputText class="w-100 v-control" formControlName="cor" />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Medidas</label>
+              <input pInputText class="w-100 v-control" formControlName="medidas" placeholder="Ex.: 52-18-140" />
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label">Ponte</label>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="ponte" />
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label">Horizontal</label>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="horizontal" />
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label">Vertical</label>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="vertical" />
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label">Diagonal maior</label>
+              <p-inputNumber styleClass="w-100 v-control" inputStyleClass="w-100" formControlName="diagonalMaior" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Observações</label>
+          <input pInputText class="w-100 v-control" formControlName="observacoes" placeholder="Opcional" />
+        </div>
+      </div>
+    </p-accordionTab>
+  </p-accordion>
+</form>
+

@@ -1,0 +1,248 @@
+<div class="os-toolbar no-print">
+  <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+    <div class="fw-semibold">Impressão O.S</div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" routerLink="/vendas">Voltar</a>
+      <button pButton type="button" icon="pi pi-print" label="Imprimir" (click)="imprimir()"></button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="carregando" class="text-muted">Carregando…</div>
+<div *ngIf="erro" class="alert alert-danger">{{ erro }}</div>
+
+<ng-container *ngIf="!carregando && venda as v">
+  <section class="print-sheet">
+  <!-- VIA DO LABORATÓRIO -->
+  <div class="print-half">
+    <header class="print-header">
+      <div class="brand">
+        <div class="brand__line">
+          <div class="brand__name">{{ loja?.fantasia || loja?.razaoSocial || 'Ótica Royal' }}</div>
+          <div class="brand__meta">Cel: {{ loja?.celular || '-' }}</div>
+        </div>
+        <div class="brand__meta" *ngIf="loja?.endereco">{{ loja?.endereco }}</div>
+      </div>
+      <div class="os-meta">
+        <div class="os-meta__title">VIA DO LABORATÓRIO</div>
+        <div class="os-meta__row">
+          <div><span class="k">O.S:</span> <span class="v">{{ v.pedNumero }}</span></div>
+          <div><span class="k">Cliente:</span> <span class="v">{{ v.cliente }}</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="block">
+      <div class="block__title">Receita</div>
+      <div class="text-muted small" *ngIf="!v.receita">Sem receita informada.</div>
+
+      <div *ngIf="v.receita as r" class="grid2">
+        <div class="sub">
+          <div class="sub__title">Longe</div>
+          <table class="t">
+            <thead>
+              <tr>
+                <th></th><th>Esf</th><th>Cil</th><th>Eixo</th><th>DNP</th><th>Adição</th><th>DP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>OD</th>
+                <td>{{ r?.longe?.od?.esferico ?? '-' }}</td>
+                <td>{{ r?.longe?.od?.cilindrico ?? '-' }}</td>
+                <td>{{ r?.longe?.od?.eixo ?? '-' }}</td>
+                <td>{{ r?.longe?.od?.dnp ?? '-' }}</td>
+                <td>{{ r?.longe?.od?.adicao ?? '-' }}</td>
+                <td>{{ r?.longe?.od?.dp ?? '-' }}</td>
+              </tr>
+              <tr>
+                <th>OE</th>
+                <td>{{ r?.longe?.oe?.esferico ?? '-' }}</td>
+                <td>{{ r?.longe?.oe?.cilindrico ?? '-' }}</td>
+                <td>{{ r?.longe?.oe?.eixo ?? '-' }}</td>
+                <td>{{ r?.longe?.oe?.dnp ?? '-' }}</td>
+                <td>{{ r?.longe?.oe?.adicao ?? '-' }}</td>
+                <td>{{ r?.longe?.oe?.dp ?? '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sub">
+          <div class="sub__title">Perto</div>
+          <table class="t">
+            <thead>
+              <tr>
+                <th></th><th>Esf</th><th>Cil</th><th>Eixo</th><th>DNP</th><th>Altura</th><th>DP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>OD</th>
+                <td>{{ r?.perto?.od?.esferico ?? '-' }}</td>
+                <td>{{ r?.perto?.od?.cilindrico ?? '-' }}</td>
+                <td>{{ r?.perto?.od?.eixo ?? '-' }}</td>
+                <td>{{ r?.perto?.od?.dnp ?? '-' }}</td>
+                <td>{{ r?.perto?.od?.altura ?? '-' }}</td>
+                <td>{{ r?.perto?.od?.dp ?? '-' }}</td>
+              </tr>
+              <tr>
+                <th>OE</th>
+                <td>{{ r?.perto?.oe?.esferico ?? '-' }}</td>
+                <td>{{ r?.perto?.oe?.cilindrico ?? '-' }}</td>
+                <td>{{ r?.perto?.oe?.eixo ?? '-' }}</td>
+                <td>{{ r?.perto?.oe?.dnp ?? '-' }}</td>
+                <td>{{ r?.perto?.oe?.altura ?? '-' }}</td>
+                <td>{{ r?.perto?.oe?.dp ?? '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="block" *ngIf="v.receita as r">
+      <div class="block__title">Medidas (armação)</div>
+      <table class="t medidas-armacao-tabela">
+        <thead>
+          <tr>
+            <th>Ponte</th>
+            <th>Horizontal</th>
+            <th>Vertical</th>
+            <th>Diagonal maior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ r?.armacao?.ponte ?? '-' }}</td>
+            <td>{{ r?.armacao?.horizontal ?? '-' }}</td>
+            <td>{{ r?.armacao?.vertical ?? '-' }}</td>
+            <td>{{ r?.armacao?.diagonalMaior ?? '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="block__title">Produtos da venda</div>
+      <table class="t">
+        <thead>
+          <tr>
+            <th>Produto</th><th style="width:90px;">Qtd</th><th style="width:140px;">V. unit</th><th style="width:140px;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of v.itens">
+            <td>{{ i.descricao }}</td>
+            <td>{{ i.quantidade }}</td>
+            <td>{{ formatBRL(i.valorUnitario) }}</td>
+            <td>{{ formatBRL(i.valorTotal) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VIA DO CLIENTE -->
+  <div class="print-half print-half--divider">
+    <header class="print-header">
+      <div class="brand">
+        <div class="brand__line">
+          <div class="brand__name">{{ loja?.fantasia || loja?.razaoSocial || 'Ótica Royal' }}</div>
+          <div class="brand__meta">Cel: {{ loja?.celular || '-' }}</div>
+        </div>
+        <div class="brand__data-compra">
+          <span class="k">Data da compra:</span> <span class="v">{{ formatDateBR(v.data) }}</span>
+        </div>
+      </div>
+      <div class="os-meta">
+        <div class="os-meta__title">VIA DO CLIENTE</div>
+        <div class="os-meta__row">
+          <div><span class="k">O.S:</span> <span class="v">{{ v.pedNumero }}</span></div>
+          <div><span class="k">Cliente:</span> <span class="v">{{ v.cliente }}</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="block">
+      <div class="block__title">Produtos</div>
+      <table class="t" *ngIf="v.itens.length > 0; else semItensCliente">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th style="width: 90px;">Qtd</th>
+            <th style="width: 140px;">V. unit</th>
+            <th style="width: 140px;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let i of v.itens">
+            <td>{{ i.descricao }}</td>
+            <td>{{ i.quantidade }}</td>
+            <td>{{ formatBRL(i.valorUnitario) }}</td>
+            <td>{{ formatBRL(i.valorTotal) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #semItensCliente>
+        <div class="text-muted small">Nenhum produto na venda.</div>
+      </ng-template>
+    </div>
+
+    <div class="block">
+      <div class="block__title">Pagamentos</div>
+      <table class="t" *ngIf="v.pagamentos.length > 0; else semPagamentos">
+        <thead>
+          <tr>
+            <th>Meio de pagamento</th>
+            <th>Forma</th>
+            <th class="text-end">Valor</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of v.pagamentos">
+            <td>{{ p.meioPagamento }}</td>
+            <td>{{ labelFormaPagamento(p) }}</td>
+            <td class="text-end">{{ formatBRL(p.valor) }}</td>
+            <td>{{ formatDataPagamento(p.dataInsercao) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #semPagamentos>
+        <div class="text-muted small">Nenhum pagamento registrado.</div>
+      </ng-template>
+    </div>
+
+    <div class="block">
+      <div class="block__title">Financeiro</div>
+      <table class="t fin-tabela">
+        <thead>
+          <tr>
+            <th>Total líquido</th>
+            <th>Valor pago</th>
+            <th>Saldo a pagar</th>
+            <th class="fin-tabela__col-ultima">Data da entrega</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ formatBRL(v.totalLiquido) }}</td>
+            <td>{{ formatBRL(totalPago) }}</td>
+            <td>{{ formatBRL(saldoPagar) }}</td>
+            <td class="fin-tabela__data-entrega fin-tabela__col-ultima">
+              <ng-container *ngIf="exibirDataEntregaEfetiva; else maskDataEntrega">
+                {{ formatDateBR(v.previsaoEntrega) }}
+              </ng-container>
+              <ng-template #maskDataEntrega>
+                <span class="data-entrega-caneta">____/____/____</span>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </section>
+</ng-container>
+

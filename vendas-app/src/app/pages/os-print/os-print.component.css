@@ -1,0 +1,234 @@
+.os-toolbar {
+  background: #fff;
+  border: 1px solid var(--app-border, rgba(15, 23, 42, 0.12));
+  border-radius: var(--app-radius, 14px);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--app-shadow-sm, 0 6px 16px rgba(2, 6, 23, 0.08));
+}
+
+.print-sheet {
+  background: #fff;
+  border: 1px solid var(--app-border, rgba(15, 23, 42, 0.12));
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.print-half {
+  break-inside: avoid;
+}
+
+.print-half--divider {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(15, 23, 42, 0.18);
+}
+
+.print-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.brand__name {
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--app-navy);
+}
+.brand__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand__meta {
+  color: rgba(15, 23, 42, 0.75);
+  font-size: 0.9rem;
+}
+
+.brand__data-compra {
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.os-meta {
+  text-align: right;
+}
+.os-meta__title {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.75);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.os-meta__row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.k {
+  color: rgba(15, 23, 42, 0.72);
+  font-weight: 700;
+}
+.v {
+  font-weight: 700;
+}
+
+.block {
+  margin-top: 10px;
+}
+.block__title {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.82rem;
+  color: rgba(15, 23, 42, 0.70);
+  margin-bottom: 6px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 992px) {
+  .grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sub__title {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.t th,
+.t td {
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  padding: 6px 8px;
+}
+.t thead th {
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.medidas-armacao-tabela thead th {
+  text-align: center;
+}
+
+.fin-tabela {
+  width: 100%;
+}
+
+.fin-tabela thead th {
+  text-align: center;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+}
+
+.fin-tabela tbody td {
+  text-align: right;
+  font-weight: 700;
+}
+
+.fin-tabela thead th.fin-tabela__col-ultima,
+.fin-tabela tbody td.fin-tabela__col-ultima {
+  text-align: right;
+}
+
+.data-entrega-caneta {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: rgba(15, 23, 42, 0.88);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  /* Vias empilhadas: laboratório em cima, cliente embaixo, separador horizontal */
+  .print-sheet {
+    display: block !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    font-size: 8.5pt !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-half {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .print-half--divider {
+    margin-top: 6mm !important;
+    padding-top: 4mm !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+    border-top: 2px dashed rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .print-header {
+    gap: 8px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .brand__name {
+    font-size: 11pt !important;
+  }
+
+  .block {
+    margin-top: 6px !important;
+  }
+
+  .block__title {
+    font-size: 7.5pt !important;
+    margin-bottom: 4px !important;
+  }
+
+  .t {
+    font-size: 7.5pt !important;
+  }
+
+  .t th,
+  .t td {
+    padding: 3px 4px !important;
+  }
+
+  .fin-tabela thead th {
+    font-size: 7.5pt !important;
+  }
+
+  .os-meta__title {
+    font-size: 7.5pt !important;
+  }
+}
+

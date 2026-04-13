@@ -1,0 +1,13 @@
+.lojas-page .card {
+  border-radius: 0.85rem;
+}
+
+.lojas-page .form-label {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .p-dialog .p-dialog-content {
+  padding-top: 0.25rem;
+}
+

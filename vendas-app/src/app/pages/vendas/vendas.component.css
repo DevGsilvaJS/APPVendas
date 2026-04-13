@@ -1,0 +1,237 @@
+.vendas-page .card {
+  border-radius: 0.85rem;
+}
+
+.v-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.85rem;
+}
+
+.v-card__header {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.v-card__hint {
+  font-size: 0.82rem;
+  color: rgba(15, 23, 42, 0.6);
+  white-space: nowrap;
+}
+
+.v-card__body {
+  padding: 0.75rem;
+}
+
+/* DADOS DA VENDA: O.S, Data, Previsão, Total bruto, Desconto R$, Desconto %, Total líquido — uma linha */
+.vendas-dados-venda__wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.vendas-dados-venda__linha {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.6rem;
+  width: 100%;
+}
+
+.vendas-dados-venda__campo {
+  flex: 1 1 0;
+  min-width: 6.5rem;
+}
+
+/* O.S numérico um pouco mais compacto */
+.vendas-dados-venda__campo:first-child {
+  flex: 0 0 5.75rem;
+  min-width: 5.75rem;
+  max-width: 6rem;
+}
+
+:host ::ng-deep .receita-grid-row--active > td {
+  background: rgba(212, 175, 55, 0.12) !important;
+  box-shadow: inset 3px 0 0 var(--app-gold, #d4af37);
+}
+
+/* Modal Receita: lista à esquerda permanece visível ao rolar o formulário (telas md+) */
+@media (min-width: 768px) {
+  :host ::ng-deep .receita-modal-layout > .col-md-5 {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 1;
+  }
+}
+
+.vendas-page .form-label {
+  display: block;
+  width: 100%;
+}
+
+.v-readonly {
+  background: rgba(15, 46, 87, 0.06);
+  border-color: rgba(15, 46, 87, 0.20);
+}
+
+/* v-readonly aplicado em wrappers do PrimeNG */
+:host ::ng-deep .v-readonly .p-inputtext,
+:host ::ng-deep .v-readonly .p-inputnumber-input,
+:host ::ng-deep .v-readonly.p-dropdown {
+  background: rgba(15, 46, 87, 0.06) !important;
+  border-color: rgba(15, 46, 87, 0.20) !important;
+}
+
+.v-currency {
+  font-weight: 700;
+}
+
+.v-currency--danger {
+  color: #b42318;
+}
+
+.v-currency--success {
+  color: #166534;
+}
+
+.v-readonly-num .p-inputtext {
+  background: rgba(15, 46, 87, 0.06);
+  border-color: rgba(15, 46, 87, 0.20);
+  color: rgba(15, 23, 42, 0.85);
+}
+
+:host {
+  --v-control-height: var(--app-control-height);
+  --v-control-radius: 0.5rem;
+  --v-control-padding-y: 0.2rem;
+  --v-control-padding-x: 0.5rem;
+}
+
+/* Inputs nativos (bootstrap) */
+input.form-control.v-control {
+  height: var(--v-control-height);
+  border-radius: var(--v-control-radius);
+}
+
+/*
+ * PrimeNG: pInputText coloca .p-inputtext no próprio <input> junto com .v-control
+ * (não é filho de .v-control), então precisamos também de .v-control.p-inputtext
+ */
+:host ::ng-deep .v-control .p-inputtext,
+:host ::ng-deep .v-control.p-inputtext,
+:host ::ng-deep .v-control.p-dropdown,
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-label,
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-trigger,
+:host ::ng-deep .v-control.p-inputnumber .p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputnumber-input {
+  height: var(--v-control-height) !important;
+  min-height: var(--v-control-height) !important;
+  border-radius: var(--v-control-radius) !important;
+}
+
+:host ::ng-deep .v-control .p-inputtext,
+:host ::ng-deep .v-control.p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputtext,
+:host ::ng-deep .v-control.p-inputnumber .p-inputnumber-input {
+  padding: var(--v-control-padding-y) var(--v-control-padding-x) !important;
+  font-size: 0.8rem;
+}
+
+:host ::ng-deep .v-control.p-dropdown {
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-label {
+  padding: var(--v-control-padding-y) var(--v-control-padding-x) !important;
+  line-height: calc(var(--v-control-height) - 2px);
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep .v-control.p-dropdown .p-dropdown-trigger {
+  width: 1.75rem;
+}
+
+/* Campo desabilitado (O.S bloqueada) */
+:host ::ng-deep .v-readonly-num.p-disabled .p-inputtext,
+:host ::ng-deep .v-readonly-num.p-disabled .p-inputnumber-input {
+  background: rgba(15, 46, 87, 0.06) !important;
+  border-color: rgba(15, 46, 87, 0.20) !important;
+  opacity: 0.85;
+}
+
+/* Mantém alinhamento vertical sem “label fake” */
+.v-label-spacer {
+  height: 16px;
+}
+
+/* Linha cancelada no grid */
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr.venda-cancelada {
+  background: rgba(220, 38, 38, 0.10) !important;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr.venda-cancelada > td {
+  color: rgba(127, 29, 29, 0.95);
+}
+
+/* Abas (Listagem / Cadastro): azul do app, sem linha inferior (Lara usa border-bottom 2px no .p-tabview-nav e nos links) */
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav-container {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  border: none !important;
+  border-bottom: none !important;
+  border-radius: var(--app-btn-radius);
+  margin: 0 0.25rem 0 0 !important;
+  padding: 0.5rem 0.85rem;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.5);
+  text-decoration: none !important;
+  background: transparent;
+  box-shadow: none !important;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link .p-tabview-title {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  color: var(--app-navy-2);
+  background: rgba(6, 48, 111, 0.06);
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: var(--app-navy-2) !important;
+  background: rgba(6, 48, 111, 0.1);
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Sem sombra/anel ao clicar ou focar (Lara: inset #BFDBFE no :focus-visible) */
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus,
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus-visible,
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link:not(.p-disabled):focus-visible,
+:host ::ng-deep .vendas-page .p-tabview .p-tabview-nav li .p-tabview-nav-link:active {
+  box-shadow: none !important;
+  outline: none !important;
+}
