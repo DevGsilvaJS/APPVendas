@@ -1,13 +1,25 @@
+# Git e IDEs
 **/.git
 **/.vs
 **/.vscode
+**/.idea
+**/.cursor
+
+# .NET
 **/bin
 **/obj
-**/node_modules
-**/dist
-**/out-tsc
 **/*.user
 **/*.suo
 **/TestResults
+
+# Angular / Node
+**/node_modules
+**/dist
+**/out-tsc
 vendas-app/.angular
-**/.cursor
+vendas-app/coverage
+
+# Lixo / artefatos locais
+**/.DS_Store
+**/Thumbs.db
+*.log

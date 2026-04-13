@@ -10,30 +10,35 @@ obj/
 *.log
 .vs/
 .vscode/
-## Angular (APPVendas — pasta vendas-app)
+
+## Angular (APPVendas — vendas-app)
 vendas-app/node_modules/
 vendas-app/dist/
 vendas-app/.angular/
 vendas-app/coverage/
+
 ## Database
 *.db
 *.sqlite
+
 ## Environment
-# Development costuma ter senha local — não versionar.
 appsettings.Development.json
 .env
 .env.local
-# appsettings.Production.json: manter no Git se for só defaults (sem segredos);
-# segredos vêm de variáveis no Render (ConnectionStrings__Default, etc.).
+
 ## IDE
 .idea/
 *.swp
 *.swo
 *~
+
 ## OS
 .DS_Store
 Thumbs.db
+
 ## Planilha (dados locais / produção; descomente para não subir no git)
 # Planilha/
+
 ## Build
 *.zip
+*.tar.gz
