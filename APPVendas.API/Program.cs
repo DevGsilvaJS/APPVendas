@@ -24,11 +24,11 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<AppVendasDbContext>(options =>
 {
-    var cs = builder.Configuration.GetConnectionString("Default");
+    var cs = PostgresConnectionStringResolver.Resolve(builder.Configuration);
     if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(cs))
     {
         throw new InvalidOperationException(
-            "Connection string ausente. Configure ConnectionStrings__Default no Render (ou variável de ambiente equivalente).");
+            "Connection string ausente. No Render: vincule o PostgreSQL ao serviço (DATABASE_URL) ou defina ConnectionStrings__Default.");
     }
 
     options.UseNpgsql(cs!);
