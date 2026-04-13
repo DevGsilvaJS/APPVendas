@@ -2,12 +2,12 @@
 # Build na raiz do repositório: docker build -t appvendas .
 
 # -------- 1) Front-end Angular (produção) --------
+# Copia o projeto inteiro (node_modules e dist entram no .dockerignore).
+# npm install em vez de npm ci: evita falha se package-lock.json não estiver no repositório remoto.
 FROM node:20-alpine AS angular
 WORKDIR /web
-COPY vendas-app/package.json vendas-app/package-lock.json ./
-RUN npm ci
 COPY vendas-app/ ./
-RUN npm run build -- --configuration=production
+RUN npm install && npm run build -- --configuration=production
 
 # -------- 2) Publicar API e copiar SPA para wwwroot --------
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS publish
