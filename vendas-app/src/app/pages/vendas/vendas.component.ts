@@ -20,6 +20,7 @@ import { MenuModule } from 'primeng/menu';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { CalendarModule } from 'primeng/calendar';
 import { ReceitaComponent, ReceitaModel } from '../receita/receita.component';
 import { apiBaseUrl } from '../../config/api-url';
 
@@ -43,6 +44,7 @@ import { apiBaseUrl } from '../../config/api-url';
     MenuModule,
     CheckboxModule,
     ConfirmDialogModule,
+    CalendarModule,
     ReceitaComponent,
   ],
   providers: [MessageService, ConfirmationService],
@@ -109,6 +111,10 @@ export class VendasComponent implements OnInit, OnDestroy {
   pagamentoMeioId: number | null = null;
   pagamentoFormaId: number | null = null;
   pagamentoValor: number | null = null;
+  /** Data do lançamento do próximo pagamento. */
+  pagamentoDataLancamento: Date = new Date();
+  /** Data da entrega efetiva no modal (quando todos os itens ficarem entregues). */
+  entregaDataEntrega: Date = new Date();
 
   readonly form = this.fb.group({
     pedNumero: [null as number | null, [Validators.required, Validators.min(1)]],
@@ -229,6 +235,7 @@ export class VendasComponent implements OnInit, OnDestroy {
     this.pagamentoMeioId = null;
     this.pagamentoFormaId = null;
     this.pagamentoValor = null;
+    this.pagamentoDataLancamento = new Date();
     // Mantém filtros da listagem visíveis (grid não “some” ao abrir nova venda)
     this.form.reset({
       pedNumero: null,
@@ -318,6 +325,7 @@ export class VendasComponent implements OnInit, OnDestroy {
           this.pagamentoMeioId = null;
           this.pagamentoFormaId = null;
           this.pagamentoValor = null;
+          this.pagamentoDataLancamento = new Date();
 
           this.form.reset({
             pedNumero: dto.pedNumero,
@@ -925,6 +933,7 @@ export class VendasComponent implements OnInit, OnDestroy {
     const meio = this.meiosPagamento.find((m) => m.id === meioId)!;
     const forma = meio.formas.find((f) => f.id === formaId)!;
 
+    const dataLan = this.pagamentoDataLancamento instanceof Date ? this.pagamentoDataLancamento : new Date();
     const pagamentosAnteriores = [...this.pagamentos];
     this.pagamentos = [
       {
@@ -933,7 +942,7 @@ export class VendasComponent implements OnInit, OnDestroy {
         formaId,
         formaDescricao: forma.label ?? forma.descricao,
         valor,
-        dataInsercao: new Date().toISOString(),
+        dataInsercao: dataLan.toISOString(),
       },
       ...this.pagamentos,
     ];
@@ -941,6 +950,7 @@ export class VendasComponent implements OnInit, OnDestroy {
     this.pagamentoMeioId = null;
     this.pagamentoFormaId = null;
     this.pagamentoValor = null;
+    this.pagamentoDataLancamento = new Date();
     this.syncValorPagamentoComSaldo();
 
     if (this.editandoId == null) return;
@@ -1032,6 +1042,7 @@ export class VendasComponent implements OnInit, OnDestroy {
         meioPagamentoId: p.meioId,
         formaPagamentoId: p.formaId,
         valor: p.valor,
+        dataLancamento: p.dataInsercao ? new Date(String(p.dataInsercao)) : new Date(),
       })),
       receita: includeReceita ? this.receita : null,
       observacao: null,
@@ -1175,6 +1186,7 @@ export class VendasComponent implements OnInit, OnDestroy {
     this.entregaVendaId = vendaId;
     this.modalEntregaAberta = true;
     this.entregaItens = [];
+    this.entregaDataEntrega = new Date();
 
     this.http.get<any>(`${this.apiBase}/vendas/${vendaId}/entrega`).subscribe({
       next: (dto) => {
@@ -1185,6 +1197,12 @@ export class VendasComponent implements OnInit, OnDestroy {
           quantidade: Number(i.quantidade ?? i.Quantidade ?? 0),
           entregue: Boolean(i.entregue ?? i.Entregue),
         }));
+
+        const de = (dto?.dataEntrega ?? dto?.DataEntrega) as string | null | undefined;
+        if (de) {
+          const parsed = new Date(String(de));
+          if (Number.isFinite(parsed.getTime())) this.entregaDataEntrega = parsed;
+        }
 
         this.atualizarEntregaNaLista(dto);
       },
@@ -1202,7 +1220,10 @@ export class VendasComponent implements OnInit, OnDestroy {
     this.salvandoEntrega = true;
 
     this.http
-      .put<any>(`${this.apiBase}/vendas/${this.entregaVendaId}/entrega`, { itensEntregues })
+      .put<any>(`${this.apiBase}/vendas/${this.entregaVendaId}/entrega`, {
+        itensEntregues,
+        dataEntrega: this.entregaDataEntrega.toISOString(),
+      })
       .subscribe({
         next: (dto) => {
           this.atualizarEntregaNaLista(dto);

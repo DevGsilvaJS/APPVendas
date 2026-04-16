@@ -14,5 +14,7 @@ public sealed record VendaEntregaDto(
     IReadOnlyList<VendaEntregaItemDto> Itens
 );
 
-public sealed record AtualizarEntregaRequest(IReadOnlyList<int> ItensEntregues);
+public sealed record AtualizarEntregaRequest(
+    IReadOnlyList<int> ItensEntregues,
+    DateTime? DataEntrega = null);
 

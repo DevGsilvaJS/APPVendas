@@ -2,7 +2,11 @@ namespace APPVendas.Application.Contracts.Vendas;
 
 public sealed record CreateVendaItemRequest(string Descricao, int Quantidade, decimal ValorUnitario, int? PitId = null);
 
-public sealed record CreateVendaPagamentoRequest(int MeioPagamentoId, int FormaPagamentoId, decimal Valor);
+public sealed record CreateVendaPagamentoRequest(
+    int MeioPagamentoId,
+    int FormaPagamentoId,
+    decimal Valor,
+    DateTime? DataLancamento = null);
 
 public sealed record CreateVendaRequest(
     int ClienteId,

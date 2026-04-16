@@ -111,14 +111,13 @@ public sealed class VendaService : IVendaService
         IReadOnlyList<VendaPedido>? pagamentos = null;
         if (request.Pagamentos is not null && request.Pagamentos.Count > 0)
         {
-            var now = DateTime.UtcNow;
             pagamentos = request.Pagamentos
                 .Where(p => p.FormaPagamentoId > 0)
                 .Select(p => new VendaPedido
                 {
                     FpgId = p.FormaPagamentoId,
                     VpeStatus = "A",
-                    VpeDataCadastro = now,
+                    VpeDataCadastro = ResolveVpeDataCadastro(p.DataLancamento),
                     VpeValor = Round2(p.Valor),
                 })
                 .ToList();
@@ -293,7 +292,6 @@ public sealed class VendaService : IVendaService
 
         if (request.Pagamentos is not null && request.Pagamentos.Count > 0)
         {
-            var now = DateTime.UtcNow;
             var novosPag = request.Pagamentos
                 .Where(p => p.FormaPagamentoId > 0)
                 .Select(p => new VendaPedido
@@ -301,7 +299,7 @@ public sealed class VendaService : IVendaService
                     PedId = pedidoId,
                     FpgId = p.FormaPagamentoId,
                     VpeStatus = "A",
-                    VpeDataCadastro = now,
+                    VpeDataCadastro = ResolveVpeDataCadastro(p.DataLancamento),
                     VpeValor = Round2(p.Valor),
                 })
                 .ToList();
@@ -443,7 +441,8 @@ public sealed class VendaService : IVendaService
         if (status == 2)
         {
             pedido.PedStatus = 2;
-            pedido.PedDtEntrega = DateOnly.FromDateTime(DateTime.Today);
+            var dataEntrega = request.DataEntrega?.Date ?? DateTime.Today;
+            pedido.PedDtEntrega = DateOnly.FromDateTime(dataEntrega);
         }
         else
         {
@@ -522,21 +521,38 @@ public sealed class VendaService : IVendaService
 
     private static decimal Round2(decimal n) => Math.Round(n, 2, MidpointRounding.AwayFromZero);
 
+    private static DateTime ResolveVpeDataCadastro(DateTime? dataLancamento)
+    {
+        if (dataLancamento is null) return DateTime.UtcNow;
+        var d = dataLancamento.Value.Date;
+        return new DateTime(d.Year, d.Month, d.Day, 12, 0, 0, DateTimeKind.Utc);
+    }
+
+    private static DateOnly ResolveDataCaixaPagamento(DateTime? dataLancamento)
+    {
+        if (dataLancamento is null) return DateOnly.FromDateTime(DateTime.Today);
+        return DateOnly.FromDateTime(dataLancamento.Value.Date);
+    }
+
     private static List<CaixaMovimentacao> BuildMovimentacoesEntrada(int pedidoId, IReadOnlyList<CreateVendaPagamentoRequest> pagamentos)
     {
         var now = DateTime.UtcNow;
-        var data = DateOnly.FromDateTime(DateTime.Today);
 
         var groups = pagamentos
             .Where(p => p.MeioPagamentoId > 0 && p.Valor > 0)
             .GroupBy(p => p.MeioPagamentoId)
-            .Select(g => new { MeioId = g.Key, Valor = Round2(g.Sum(x => x.Valor)) })
+            .Select(g => new
+            {
+                MeioId = g.Key,
+                Valor = Round2(g.Sum(x => x.Valor)),
+                DataCaixa = g.Select(x => ResolveDataCaixaPagamento(x.DataLancamento)).Min(),
+            })
             .Where(x => x.Valor > 0)
             .ToList();
 
         return groups.Select(g => new CaixaMovimentacao
         {
-            CxmData = data,
+            CxmData = g.DataCaixa,
             CxmTipo = "E",
             CxmValor = g.Valor,
             PedId = pedidoId,

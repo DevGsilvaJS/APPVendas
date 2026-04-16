@@ -391,7 +391,7 @@
                 </div>
                 <div class="v-card__body">
                   <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-3">
+                    <div class="col-12 col-lg-2">
                       <label class="form-label">Meio de Pagamento</label>
                       <p-dropdown
                         styleClass="w-100 v-control"
@@ -406,7 +406,7 @@
                       />
                     </div>
 
-                    <div class="col-12 col-lg-3">
+                    <div class="col-12 col-lg-2">
                       <label class="form-label">Forma de Pagamento</label>
                       <p-dropdown
                         styleClass="w-100 v-control"
@@ -421,6 +421,20 @@
                     </div>
 
                     <div class="col-12 col-lg-3">
+                      <label class="form-label">Data do pagamento</label>
+                      <p-calendar
+                        [(ngModel)]="pagamentoDataLancamento"
+                        [ngModelOptions]="{ standalone: true }"
+                        dateFormat="dd/mm/yy"
+                        [showIcon]="true"
+                        appendTo="body"
+                        styleClass="w-100 v-control"
+                        inputStyleClass="w-100"
+                        [disabled]="!podeAdicionarPagamento || salvandoAlteracaoRapida"
+                      />
+                    </div>
+
+                    <div class="col-12 col-lg-2">
                       <label class="form-label">Valor</label>
                       <p-inputNumber
                         [(ngModel)]="pagamentoValor"
@@ -456,7 +470,7 @@
                         <tr>
                           <th>Meio de Pagamento</th>
                           <th>Forma de Pagamento</th>
-                          <th style="width: 180px;">Data</th>
+                          <th style="width: 140px;">Data do lançamento</th>
                           <th style="width: 160px;" class="text-end">Valor</th>
                           <th style="width: 90px;">Ações</th>
                         </tr>
@@ -465,7 +479,7 @@
                         <tr>
                           <td>{{ pagamento.meioDescricao }}</td>
                           <td>{{ pagamento.formaDescricao }}</td>
-                          <td>{{ formatDateTimeBR(pagamento.dataInsercao) }}</td>
+                          <td>{{ formatDateBR(pagamento.dataInsercao) }}</td>
                           <td class="text-end fw-semibold">{{ formatBRL(pagamento.valor) }}</td>
                           <td>
                             <button
@@ -747,6 +761,23 @@
   [style]="{ width: 'min(900px, 96vw)' }"
   header="Entrega da O.S"
 >
+  <div class="row g-3 mb-2">
+    <div class="col-12 col-md-6">
+      <label class="form-label">Data da entrega</label>
+      <p-calendar
+        [(ngModel)]="entregaDataEntrega"
+        [ngModelOptions]="{ standalone: true }"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        appendTo="body"
+        styleClass="w-100 v-control"
+        inputStyleClass="w-100"
+        [disabled]="salvandoEntrega"
+      />
+      <div class="text-muted small mt-1">Usada quando todos os itens estiverem entregues.</div>
+    </div>
+  </div>
+
   <div class="text-muted small mb-2">
     Marque os itens entregues.
   </div>
